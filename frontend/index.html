@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Biblioteca</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f8f9fa; display: flex; min-height: 100vh; font-family: sans-serif; margin: 0; }
+        
+        /* Sidebar lateral idéntico a la referencia */
+        .sidebar { width: 240px; background-color: #1e2229; color: #fff; flex-shrink: 0; }
+        .sidebar-header { padding: 24px 20px; font-size: 1.1rem; font-weight: 700; border-bottom: 1px solid #2d323e; display: flex; align-items: center; gap: 10px; }
+        .sidebar-menu { list-style: none; padding: 0; margin: 10px 0; }
+        .sidebar-menu li { padding: 14px 20px; cursor: pointer; transition: all 0.2s ease; color: #b8c7ce; display: flex; align-items: center; gap: 12px; font-size: 0.95rem; }
+        .sidebar-menu li:hover, .sidebar-menu li.active { background-color: #2c313c; color: #fff; }
+        
+        /* Contenedor Principal */
+        .main-content { flex-grow: 1; display: flex; flex-direction: column; }
+        .top-navbar { padding: 15px 30px; display: flex; align-items: center; background: none; }
+        .content-body { padding: 0 30px 30px 30px; }
+        
+        /* Secciones */
+        .content-section { display: none; }
+        .content-section.active { display: block; }
+        
+        /* Panel Blanco Contenedor */
+        .panel-container { background-color: #fff; border: 1px solid #e3e6f0; border-radius: 8px; padding: 30px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .panel-title { font-size: 2rem; font-weight: 500; color: #212529; margin-bottom: 25px; }
+        
+        /* Formulario Inline Superior */
+        .form-inline-container { background-color: #fff; border: 1px solid #dee2e6; border-radius: 6px; padding: 15px; margin-bottom: 25px; }
+        
+        /* Estilos de las Tablas */
+        .table { margin-bottom: 0; vertical-align: middle; }
+        .table thead th { background-color: #212529; color: #fff; font-weight: 600; padding: 12px; border: none; }
+        .table tbody td { padding: 12px; color: #333; font-size: 0.95rem; border-bottom: 1px solid #efefef; }
+        
+        /* Botones personalizados */
+        .btn-registrar { background-color: #198754; color: white; border: none; padding: 8px 30px; }
+        .btn-registrar:hover { background-color: #157347; color: white; }
+        .btn-action-delete { background-color: #dc3545; color: white; border: none; padding: 4px 12px; font-size: 0.85rem; border-radius: 4px; }
+        .btn-action-delete:hover { background-color: #bb2d3b; color: white; }
+        .btn-action-edit { background-color: #fff; color: #212529; border: 1px solid #212529; padding: 4px 12px; font-size: 0.85rem; border-radius: 4px; margin-right: 5px; }
+        .btn-action-edit:hover { background-color: #f8f9fa; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <i class="fa-solid fa-bars text-muted me-2" style="cursor: pointer;"></i>
+            <i class="fa-solid fa-layer-group text-warning"></i>
+            <span>Biblioteca</span>
+        </div>
+        <ul class="sidebar-menu">
+            <li data-target="#seccion-libros" class="active"><i class="fa-solid fa-book"></i> Libros</li>
+            <li data-target="#seccion-autores"><i class="fa-solid fa-user-pen"></i> Autores</li>
+            <li data-target="#seccion-prestamos"><i class="fa-solid fa-handshake"></i> Préstamos</li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <div class="top-navbar"></div>
+
+        <div class="content-body">
+            
+            <div id="seccion-libros" class="content-section active">
+                <div class="panel-container">
+                    <h2 class="panel-title">Gestión de Libros</h2>
+                    
+                    <form id="form-libro" class="form-inline-container">
+                        <div class="row g-3 align-items-center">
+                            <div class="col-md-5">
+                                <input type="text" id="titulo-libro" class="form-control" required placeholder="Título del Libro">
+                            </div>
+                            <div class="col-md-4">
+                                <select id="autor-id-libro" class="form-select" required>
+                                    <option value="" selected disabled>Selecciona un autor</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 text-end">
+                                <button type="submit" class="btn btn-registrar w-100 rounded-2">Registrar</button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 100px;">ID Libro</th>
+                                    <th>Título</th>
+                                    <th>ID Autor</th>
+                                    <th style="width: 150px; text-align: center;">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-libros-body">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="seccion-autores" class="content-section">
+                <div class="panel-container">
+                    <h2 class="panel-title">Registro de Autores</h2>
+                    
+                    <form id="form-autor" class="form-inline-container">
+                        <div class="row g-3 align-items-center">
+                            <div class="col-md-9">
+                                <input type="text" id="nombre-autor" class="form-control" required placeholder="Nombre del Autor">
+                            </div>
+                            <div class="col-md-3 text-end">
+                                <button type="submit" class="btn btn-registrar w-100 rounded-2">Registrar</button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th style="width: 120px; text-align: center;">ID</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-autores-body">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="seccion-prestamos" class="content-section">
+                <div class="panel-container">
+                    <h2 class="panel-title">Registro de Préstamos</h2>
+                    
+                    <form id="form-prestamo" class="form-inline-container">
+                        <div class="row g-3 align-items-center">
+                            <div class="col-md-5">
+                                <select id="libro-id-prestamo" class="form-select" required>
+                                    <option value="" selected disabled>Selecciona un libro</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" id="usuario-prestamo" class="form-control" required placeholder="Nombre del usuario">
+                            </div>
+                            <div class="col-md-3 text-end">
+                                <button type="submit" class="btn btn-registrar w-100 rounded-2">Registrar</button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Usuario</th>
+                                    <th>Libro ID</th>
+                                    <th>Fecha Préstamo</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-prestamos-body">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script>
+        // URLs originales de tus APIs
+        const API_LIBROS = 'http://localhost:3001/libros';
+        const API_AUTORES = 'http://localhost:3002/autores';
+        const API_PRESTAMOS = 'http://localhost:3003/prestamos';
+
+        $(document).ready(function() {
+            
+            // Navegación de pestañas del Sidebar
+            $('.sidebar-menu li').click(function() {
+                $('.sidebar-menu li').removeClass('active');
+                $(this).addClass('active');
+                const target = $(this).data('target');
+                $('.content-section').hide();
+                $(target).show();
+            });
+
+            // Cargas iniciales
+            cargarAutores();
+            cargarLibros();
+            cargarPrestamos();
+
+            // === 1. LÓGICA DE AUTORES ===
+            function cargarAutores() {
+                $.ajax({
+                    url: API_AUTORES,
+                    method: 'GET',
+                    success: function(autores) {
+                        let htmlTabla = '';
+                        let htmlSelect = '<option value="" selected disabled>Selecciona un autor</option>';
+                        
+                        autores.forEach(autor => {
+                            htmlTabla += `<tr>
+                                <td>${autor.nombre}</td>
+                                <td style="text-align: center;"><span class="badge bg-secondary">ID: ${autor.id}</span></td>
+                            </tr>`;
+                            htmlSelect += `<option value="${autor.id}">${autor.nombre}</option>`;
+                        });
+                        
+                        $('#tabla-autores-body').html(htmlTabla);
+                        $('#autor-id-libro').html(htmlSelect);
+                    }
+                });
+            }
+
+            $('#form-autor').submit(function(e) {
+                e.preventDefault();
+                const nombre = $('#nombre-autor').val();
+                $.ajax({
+                    url: API_AUTORES,
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ nombre }),
+                    success: function() {
+                        $('#nombre-autor').val('');
+                        cargarAutores();
+                    }
+                });
+            });
+
+            // === 2. LÓGICA DE LIBROS ===
+            function cargarLibros() {
+                $.ajax({
+                    url: API_LIBROS,
+                    method: 'GET',
+                    success: function(libros) {
+                        let htmlTabla = '';
+                        let htmlSelect = '<option value="" selected disabled>Selecciona un libro</option>';
+                        
+                        libros.forEach(libro => {
+                            htmlTabla += `<tr>
+                                <td>${libro.id}</td>
+                                <td><strong>${libro.titulo}</strong></td>
+                                <td>ID: ${libro.autor_id}</td>
+                                <td style="text-align: center;">
+                                    <button class="btn-action-delete" style="display:none;">Eliminar</button> 
+                                    <span class="text-muted" style="font-size:0.85rem;">Activo</span>
+                                </td>
+                            </tr>`;
+                            htmlSelect += `<option value="${libro.id}">${libro.titulo}</option>`;
+                        });
+                        
+                        $('#tabla-libros-body').html(htmlTabla);
+                        $('#libro-id-prestamo').html(htmlSelect);
+                    }
+                });
+            }
+
+            $('#form-libro').submit(function(e) {
+                e.preventDefault();
+                const titulo = $('#titulo-libro').val();
+                const autor_id = $('#autor-id-libro').val();
+                $.ajax({
+                    url: API_LIBROS,
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ titulo, autor_id }),
+                    success: function() {
+                        $('#titulo-libro').val('');
+                        $('#autor-id-libro').val('');
+                        cargarLibros();
+                    }
+                });
+            });
+
+            // === 3. LÓGICA DE PRÉSTAMOS ===
+            function cargarPrestamos() {
+                $.ajax({
+                    url: API_PRESTAMOS,
+                    method: 'GET',
+                    success: function(prestamos) {
+                        let html = '';
+                        prestamos.forEach(p => {
+                            let fecha = new Date(p.fecha_prestamo).toLocaleDateString();
+                            html += `<tr>
+                                <td>👤 ${p.usuario_nombre}</td>
+                                <td>Libro ID: ${p.libro_id}</td>
+                                <td>${fecha}</td>
+                            </tr>`;
+                        });
+                        $('#tabla-prestamos-body').html(html);
+                    }
+                });
+            }
+
+            $('#form-prestamo').submit(function(e) {
+                e.preventDefault();
+                const libro_id = $('#libro-id-prestamo').val();
+                const usuario_nombre = $('#usuario-prestamo').val();
+                $.ajax({
+                    url: API_PRESTAMOS,
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ libro_id, usuario_nombre }),
+                    success: function() {
+                        $('#libro-id-prestamo').val('');
+                        $('#usuario-prestamo').val('');
+                        cargarPrestamos();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
